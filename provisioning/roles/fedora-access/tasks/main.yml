@@ -1,0 +1,42 @@
+---
+# Fedora-native creation of an SSH-capable user (user / user) with sudo.
+# Works on RHEL-family images where the admin group is 'wheel' (not 'sudo').
+
+- name: Create the login user
+  ansible.builtin.user:
+    name: user
+    password: "$6$7s227r8rxPO6aOr9$QleuwSyDuhv6b0apFCePQt0ug2Z3RKaSrUvJtV/8S1974g28Sl98uUqlbRGqX1m9d.SyceHUePfLDK1moM9y11"
+    shell: /bin/bash
+    groups: wheel
+    append: true
+    create_home: true
+    update_password: always
+
+- name: Ensure the account and password are not expired/locked
+  ansible.builtin.command: chage -M -1 -E -1 user
+  changed_when: false
+
+- name: Allow the wheel group to use passwordless sudo
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/wheel
+    content: "%wheel ALL=(ALL) NOPASSWD: ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+
+- name: Enable SSH password authentication
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-password-auth.conf
+    content: |
+      PasswordAuthentication yes
+      KbdInteractiveAuthentication yes
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Restart sshd now
+  ansible.builtin.service:
+    name: sshd
+    state: restarted
+...

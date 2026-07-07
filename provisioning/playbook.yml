@@ -1,0 +1,19 @@
+---
+
+- name: disable qxl
+  hosts:
+    - routers
+    - hosts
+  gather_facts: yes
+  become: yes
+  tasks:
+    - include_role:
+        name: disable-qxl
+      when: ansible_os_family == 'Debian'
+
+- name: set up fedora host with ssh user
+  hosts: fedora
+  become: yes
+  roles:
+    - name: fedora-access
+...

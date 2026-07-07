@@ -1,0 +1,4 @@
+- name: disable-qxl
+  src: https://gitlab.com/under_development/ansible-role-disable-qxl.git
+  scm: git
+  version: v1.0.0
